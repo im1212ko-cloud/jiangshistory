@@ -30,7 +30,7 @@ button:disabled{opacity:.6}
 #msg{min-height:24px;font-size:15px;color:#b8a480}
 #msg.bad{color:#ff9c86}
 [hidden]{display:none!important}
-body[data-s=wait] #pic{filter:brightness(.62)}
+body:is([data-s=wait],[data-s=bye]) #pic{filter:brightness(.62)}
 body[data-s=go] #pic{filter:brightness(0);transform:scale(1.08)}
 .no{animation:no .32s}@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @media (orientation:portrait){#pic{inset:0 0 34% 0}#pic::after{background:linear-gradient(0deg,#0b0706 1%,#0b070600 46%)}
@@ -86,7 +86,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const w=$('pw').value.toLowerCase()
  $('pw').blur();await put('k',k);enter(k).catch(()=>st('err','여는 중에 문제가 생겼습니다. 다시 열어 주세요.',1))};
 $('again').onclick=()=>location.reload();
 addEventListener('pageshow',e=>{if(e.persisted)boot()});
-boot();
+if(location.search=='?bye'){history.replaceState(null,'',B);st('bye','저장하고 마쳤습니다.');$('again').textContent='다시 하기';$('again').hidden=false;$('again').onclick=()=>{$('again').textContent='다시 열기';$('again').onclick=()=>location.reload();boot()}}else boot();
 </script>
 </body>
 </html>
