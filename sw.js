@@ -10,7 +10,8 @@ const get=async k=>{const d=await db();try{return await new Promise((r,j)=>{cons
 const key=async()=>K||(K=await get('k')||null);
 const man=async()=>{if(M)return M;const s=await get('m');if(!s)return null;const o=new Map;for(const l of s.split('\n').slice(1)){const [p,n,z,g,e]=l.split('\t');o.set(p,{n,z:+z,g:+g,e:+e})}return M=o};
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const u=new URL(r.url);if(u.origin!=location.origin||!u.pathname.startsWith(BASE))return;
- if(u.pathname.startsWith(G))e.respondWith(game(e,r,u).catch(()=>new Response('',{status:503})));
+ if(u.pathname==BASE+'app.apk')e.respondWith(apk().catch(home));
+ else if(u.pathname.startsWith(G))e.respondWith(game(e,r,u).catch(()=>new Response('',{status:503})));
  else if(r.mode=='navigate'||/\.(png|webp|webmanifest)$/.test(u.pathname))e.respondWith(page(e,r))});
 // 잠금 화면은 새것을 먼저, 인터넷이 없으면 받아 둔 것을
 async function page(e,r){const C=await caches.open(CS),k=r.mode=='navigate'?BASE:r.url;try{const q=await fetch(r);if(q.ok)e.waitUntil(C.put(k,q.clone()).catch(()=>{}));return q}catch(x){const q=await C.match(k);if(q)return q;throw x}}
@@ -35,6 +36,9 @@ async function game(e,r,u){const nav=r.mode=='navigate';let p=decodeURIComponent
  else{q=await fetch(url,{cache:'no-store',headers:{Range:`bytes=${c0*EC}-`}});if(!q.ok)throw 0;s=q.body;if(q.status!=206)skip=c0*EC}
  const b=melt(k,f,s,c0,a,z,skip);H['Content-Length']=String(z-a+1);if(!g)return new Response(b,{headers:H});
  H['Content-Range']=`bytes ${a}-${z}/${f.z}`;return new Response(b,{status:206,headers:H})}
+// 앱 파일도 잠겨 있다. 풀어서 파일로 건네준다
+async function apk(){const k=await key();if(!k)return home();const q=await fetch(BASE+'a.bin',{cache:'no-cache'});if(!q.ok)throw 0;const b=await whole(k,{n:'a'},new Uint8Array(await q.arrayBuffer()));
+ return new Response(b,{headers:{'Content-Type':'application/vnd.android.package-archive','Content-Length':String(b.length),'Content-Disposition':`attachment; filename="gangsi.apk"; filename*=UTF-8''${encodeURIComponent('강시야행록.apk')}`}})}
 const range=(r,n)=>{const m=/^bytes=(\d+)-(\d*)$/.exec(r.headers.get('range')||'');if(!m||+m[1]>=n)return null;return[+m[1],m[2]?Math.min(+m[2],n-1):n-1]};
 const part=(r,n,H,cut)=>{const g=range(r,n),a=g?g[0]:0,z=g?g[1]:n-1,b=cut(a,z);H['Content-Length']=String(b.length);if(!g)return new Response(b,{headers:H});H['Content-Range']=`bytes ${a}-${z}/${n}`;return new Response(b,{status:206,headers:H})};
 const dec=(k,n,i,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:T.encode(n+':'+i)},k,b.subarray(12));
